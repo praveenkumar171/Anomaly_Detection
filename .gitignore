@@ -1,0 +1,63 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# C extensions
+*.so
+
+# Distribution / packaging
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtualenv
+venv/
+ENV/
+.env
+.venv/
+
+# Pytest
+.pytest_cache/
+
+# VSCode
+.vscode/
+
+# Jupyter
+.ipynb_checkpoints
+
+# Logs and databases
+*.log
+*.sqlite3
+
+# Uploaded files and trained models
+static/uploads/
+trained_models/
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+
+# pip
+pip-log.txt
+
+# Editor temporary files
+*~
+*.swp
+
+# Environment variables file
+.env

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Anamoly Detection in Street Scenes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .upload-area:hover {
+            background: #f8f9fa;
+            border-color: #764ba2;
+        }
+        #fileInput {
+            display: none;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 18px;
+            display: none;
+        }
+        .normal {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        .anomaly {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            margin: 20px auto;
+            border-radius: 10px;
+            display: none;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .stats {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚨 Anamoly Detection in Street Scenes</h1>
+        <p style="text-align: center; color: #666;">Upload street images to detect accidents vs heavy traffic</p>
+        
+        <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+            <h3>📁 Upload Street Image</h3>
+            <p>Click here or drag & drop an image file</p>
+            <p style="color: #888; font-size: 14px;">Supported: JPG, PNG, GIF</p>
+        </div>
+        
+        <input type="file" id="fileInput" accept="image/*">
+        
+        <div class="loading" id="loading">
+            <p>🔍 Analyzing image...</p>
+        </div>
+        
+        <img id="imagePreview" class="image-preview">
+        
+        <div id="result" class="result">
+            <h3 id="resultTitle"></h3>
+            <div class="stats">
+                <p>Edge Density: <span id="edgeDensity"></span></p>
+                <p>Status: <span id="status"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const fileInput = document.getElementById('fileInput');
+        const uploadArea = document.querySelector('.upload-area');
+        const imagePreview = document.getElementById('imagePreview');
+        const resultDiv = document.getElementById('result');
+        const loadingDiv = document.getElementById('loading');
+        const resultTitle = document.getElementById('resultTitle');
+        const edgeDensitySpan = document.getElementById('edgeDensity');
+        const statusSpan = document.getElementById('status');
+
+        fileInput.addEventListener('change', function(e) {
+            if (e.target.files.length) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.type.match('image.*')) {
+                alert('Please select an image file');
+                return;
+            }
+
+            // Show preview
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                imagePreview.src = e.target.result;
+                imagePreview.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+
+            // Upload and analyze
+            uploadAndAnalyze(file);
+        }
+
+        function uploadAndAnalyze(file) {
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                loadingDiv.style.display = 'none';
+                
+                if (data.success) {
+                    showResult(data.result);
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                loadingDiv.style.display = 'none';
+                alert('Error: ' + error);
+            });
+        }
+
+function showResult(result) {
+    // Update the stats display
+    const statsHTML = `
+        <p>Edge Density: <strong>${result.edge_density}</strong></p>
+        <p>Objects Detected: <strong>${result.object_count}</strong></p>
+        <p>Edge Irregularity: <strong>${result.edge_std}</strong></p>
+        <p>Status: <strong>${result.is_normal ? 'Normal' : 'Accident'}</strong></p>
+    `;
+    
+    document.querySelector('.stats').innerHTML = statsHTML;
+    
+    if (result.is_normal) {
+        resultDiv.className = 'result normal';
+        statusSpan.textContent = 'Normal Traffic';
+    } else {
+        resultDiv.className = 'result anomaly';
+        statusSpan.textContent = 'Accident Detected';
+    }
+    
+    resultTitle.textContent = result.scene_type;
+    resultDiv.style.display = 'block';
+}
+    </script>
+</body>
+</html>
